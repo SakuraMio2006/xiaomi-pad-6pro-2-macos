@@ -18,6 +18,7 @@ inputs = [
 ]
 configuration = [
   "board.toml selects os_profile = macos-27.3-26C5035r, soc_source = sm8475, kit = sheng, page_size = 16384 and defconfig liuqin_macos_defconfig.",
+  ".github/workflows/build-tm512-installer.yml builds the 12 GB base pack and then adds LIUQIN_RAM_GB=8 (8 GB + 128 GB Tianma) to the same installer pack.",
   "configs/liuqin_macos_defconfig is the default 16 KiB CPU + 4 KiB GPU hybrid configuration; configs/liuqin_macos_4k_defconfig is the optional 4 KiB CPU fallback.",
   "CONFIG_XNU_CRYPTO_BOOTSTRAP=\"source\" follows the official sheng macOS defconfig. The kernel arguments have to stay below 1000 bytes.",
   "gpu_backend = m2v is the fallback; TurnipMetal, packed beside it, draws with gpu-turnip=1, which scripts/build-mac.sh sets. Official NativeMetal targets Adreno 740/750.",
