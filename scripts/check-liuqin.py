@@ -58,7 +58,12 @@ def main():
             for m in re.finditer(r'\{"([^"]+)"\s*,\s*(0x[0-9a-fA-F]+),\s*(0x[0-9a-fA-F]+),([^}]+)\}', memory_source)]
     if not rows or len(rows) > 128:
         errors.append('empty memory map or descriptor capacity exceeded')
-    for name, base, size in reservations:
+    ram_gb = str(BOARD.get('firmware', {}).get('defines', {}).get('LIUQIN_RAM_GB', '12'))
+    required = reservations.copy()
+    if ram_gb == '8':
+        # DarwinFlush took a synchronous external abort here on an 8 GB + 128 GB CSOT tablet.
+        required.append(('DarwinFlush fault page at 0x839700000', 0x839700000, 4096))
+    for name, base, size in required:
         end = base + size
         overlapping = [(row_name, a, s, attrs) for row_name, a, s, attrs in rows
                        if max(base, a) < min(end, a + s)]
@@ -94,7 +99,6 @@ def main():
     stack = re.search(r'PcdCPUCoresStackBase\|(0x[0-9a-fA-F]+)', dsc)
     if not stack or not any(n == 'UEFI Stack' and a == int(stack.group(1), 16) for n, a, _, _ in rows):
         errors.append('stack configuration does not match memory descriptor')
-    ram_gb = str(BOARD.get('firmware', {}).get('defines', {}).get('LIUQIN_RAM_GB', '12'))
     layouts = {
         '12': dict(high_end=0xA80000000, high_main=0x8E8000000, userdata=241556238336,
                    touch_fw='touch-fw=0', panel='CSOT'),

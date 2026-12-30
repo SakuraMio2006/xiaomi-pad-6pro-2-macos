@@ -47,19 +47,16 @@ gMemoryDescriptor[] = {
   {"Audio DMA",           0xF8000000,  0x00100000,  AddMem,    MEM_RES,      SYS_MEM_CAP,       Reserv,     WRITE_BACK_XN},
   {"DXE Heap",            0xF8100000,  0x07B00000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Conv,       WRITE_BACK_XN},
 
-  // High DRAM Regions (8GB Xiaomi Pad 6 Pro: 0x800000000..0x980000000 = 6.00 GiB, from this device's
-  // abl.dts memory node and ABL grants):
-  //   free 0x800000000..0x83AF00000 (943 MiB), 0x83B500000..0x83D300000 (30 MiB) and the balance of
-  //   0x840000000..0x97FF00000 are reported through darwinboot-memory-outside. board.toml selects the
-  //   4 GiB managed window (owned_memory_size = 0x100000000), placed by DarwinWindowStart inside
-  //   0x840000000..0x97FF00000 with firmware headroom; the 1 MiB top (0x97FF00000) stays reserved.
-  // The bootloader of HyperOS 3 (OS3.0.7.0.VMYCNXM) keeps 6 MiB at 0x837500000..0x837B00000 out of the memory node, and DarwinBoot
-  // cleans the cache over all free memory of its window before entering the kernel: reserve the 8 MiB 0x837400000..0x837C00000 here too.
+  // High DRAM (8 GB): 0x800000000..0x980000000. HyperOS 3 (OS3.0.7.0.VMYCNXM) omits
+  // 0x837500000..0x837B00000 from its memory node. Keep the enclosing 8 MiB reserved.
+  // DarwinFlush also aborted at 0x839700000 on an 8 GB + 128 GB CSOT tablet. It booted
+  // with both remaining runs before High Main reserved (51 + 30 MiB). Only High Middle
+  // has a confirmed fault. See the community test in reports/ram-starts.md.
   {"DRAM High Low",       0x800000000, 0x37400000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Conv,       WRITE_BACK_XN},
   {"HYP Reserved OS3",    0x837400000, 0x00800000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Reserv,     WRITE_BACK_XN},
-  {"DRAM High Middle",    0x837C00000, 0x03300000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Conv,       WRITE_BACK_XN},
+  {"DRAM High Middle",    0x837C00000, 0x03300000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Reserv,     WRITE_BACK_XN},
   {"DRAM Gap A",          0x83AF00000, 0x00600000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Reserv,     WRITE_BACK_XN},
-  {"DRAM High Low2",      0x83B500000, 0x01E00000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Conv,       WRITE_BACK_XN},
+  {"DRAM High Low2",      0x83B500000, 0x01E00000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Reserv,     WRITE_BACK_XN},
   {"DRAM Gap B",          0x83D300000, 0x02D00000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Reserv,     WRITE_BACK_XN},
   {"DRAM High Main",      0x840000000, 0x13FF00000, AddMem,    SYS_MEM,      SYS_MEM_CAP,       Conv,       WRITE_BACK_XN},
   {"DRAM Top Reserved",   0x97FF00000, 0x00100000,  AddMem,    SYS_MEM,      SYS_MEM_CAP,       Reserv,     WRITE_BACK_XN},
