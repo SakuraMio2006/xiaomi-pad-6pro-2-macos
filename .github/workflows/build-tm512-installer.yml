@@ -109,6 +109,8 @@ jobs:
       - name: Fetch UniXNU and uefi-sheng sources (build-mac.sh sources)
         run: |
           bash source/scripts/build-mac.sh sources
+          UNIXNU_DEVICE="$GITHUB_WORKSPACE/source" UNIXNU_UEFI="$GITHUB_WORKSPACE/uefi-sheng" \
+            python3 source/scripts/prepare-uefi-overlay.py
           test -f uefi-sheng/Resources/Configs/liuqin.toml
           df -h "$GITHUB_WORKSPACE"
 
